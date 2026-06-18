@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 02</title>
+</head>
+
+<body>
+    <form id="postForm">
+        <div>
+            <label>Title:</label><br>
+            <input type="text" id="title" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Body:</label><br>
+            <textarea id="body" required></textarea>
+        </div>
+
+        <br>
+
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <p id="message"></p>
+    <script>
+        /*
+        Задание:
+        Напишите сценарий, который будет обновлять сущность post со свойствами
+        id: 1,
+        title: 'foo',
+        body: 'bar',
+        userId: 1,
+
+        Создайте форму с полем ввода для значения свойства title и полем ввода для значения свойства body
+
+        Значения для свойств title и body получите от пользователя
+        Значения id и userId должны остаться равными 1 и выводить их в форме не нужно.
+        При загрузке сценария заполните форму данными получеными при обработке GET запроса на https://jsonplaceholder.typicode.com/posts/1
+
+        адрес для отправки запроса
+        https://jsonplaceholder.typicode.com/posts/1
+
+        для обновления сущности воспользуйтесь PUT запросом https://jsonplaceholder.typicode.com/posts/1. Обработайте ответ
+        и выведите информацию о ошибке или об успешно завершенной операции.
+        */
+        const url = "https://jsonplaceholder.typicode.com/posts/1";
+
+        const form = document.getElementById("postForm");
+        const title = document.getElementById("title");
+        const body = document.getElementById("body");
+        const message = document.getElementById("message");
+
+        fetch(url)
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Ошибка сервера: " + response.status);
+                }
+
+                return response.json();
+            })
+            .then(post => {
+
+                title.value = post.title;
+                body.value = post.body;
+
+            })
+            .catch(error => {
+
+                message.style.color = "red";
+                message.textContent = error.message;
+
+            });
+
+        form.addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            const updatedPost = {
+                id: 1,
+                title: title.value,
+                body: body.value,
+                userId: 1
+            };
+
+            fetch(url, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedPost)
+            })
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error("Ошибка сервера: " + response.status);
+                    }
+
+                    return response.json();
+
+                })
+                .then(data => {
+
+                    message.style.color = "green";
+                    message.textContent = "Запись успешно обновлена!";
+
+                    console.log(data);
+                })
+                .catch(error => {
+
+                    message.style.color = "red";
+                    message.textContent = error.message;
+
+                });
+
+        });
+
+    </script>
+</body>
+
+</html>
